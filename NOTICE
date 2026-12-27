@@ -1,0 +1,9 @@
+IZ-OS
+Copyright 2026 izzy
+
+This product includes software derived from the Limine C Template
+(https://github.com/limine-bootloader/limine-c-template), imported at commit
+19a7eb4043b86d724958aada6d5486b31ce247fd.
+Copyright (C) 2023-2026 Mintsuki and contributors.
+Licensed under the BSD Zero Clause License (0BSD); see
+LICENSES/0BSD-limine-c-template.txt.
