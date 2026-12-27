@@ -1,79 +1,70 @@
-# Limine C Template
+# IZ-OS
 
-This repository will demonstrate how to set up a basic kernel in C using
-Limine.
+IZ-OS is a hobby x86-64 operating system written from the ground up in C and
+x86-64 assembly, with Rust planned for selected kernel components. It boots
+through the [Limine](https://github.com/limine-bootloader/limine) bootloader
+and is developed and tested in QEMU.
 
-## How to use this?
+## Status
 
-### Dependencies
+IZ-OS is at its very first milestone. The kernel is still the code from the
+Limine C template:
 
-Any `make` command depends on GNU make (`gmake`) and is expected to be run
-using it. This usually means using `make` on most GNU/Linux distros, or `gmake`
-on other non-GNU systems.
+- [x] Boots on BIOS and UEFI from a hybrid ISO, under QEMU
+- [x] Kernel linked in the higher half at `0xffffffff80000000`, entered in
+      64-bit long mode
+- [x] Gets a framebuffer from Limine and draws a test pattern
+- [ ] Serial (COM1) logging
+- [ ] GDT, IDT, CPU exception handlers
+- [ ] Physical and virtual memory management, kernel heap
+- [ ] Timer and keyboard interrupts
+- [ ] Processes, threads, scheduling, system calls, user mode
+- [ ] Filesystem, shell, user applications
+- [ ] Graphical desktop and window manager
 
-It is recommended to build this project using a standard UNIX-like system,
-using a Clang/LLVM toolchain capable of cross compilation.
+Items are checked only once they work in QEMU.
 
-Building also requires `git`, used to fetch the kernel's dependencies (see
-`kernel/get-deps`), `curl`, used to download the Limine release and the EDK2
-OVMF firmware images, and a C compiler for the host (`cc` by default, see the
-`HOST_CC` `make` variable), used to build the `limine` host utility.
+## Building
 
-Additionally, building an ISO with `make all` requires `xorriso`, and building
-a HDD/USB image with `make all-hdd` requires `sgdisk` (usually from `gdisk` or
-`gptfdisk` packages) and `mtools`.
+You need a Unix-like system (IZ-OS is developed on Ubuntu 24.04 under WSL2)
+with GNU make, git, curl, a host C compiler, Clang and LLD, NASM, xorriso and
+QEMU:
 
-Assembly files with the `*.S` extension are built using the same toolchain as
-the C sources. Only `*.asm` files, which are built for `x86_64` alone and of
-which the template ships none, require `nasm`. The `run` targets require
-`qemu`.
-
-### Toolchain selection
-
-The `TOOLCHAIN` and `TOOLCHAIN_PREFIX` `make` variables can be used to set the
-toolchain. `TOOLCHAIN` can be set to `llvm` to use Clang/LLVM.
-
-For example:
-```
-make TOOLCHAIN=llvm
-```
-or:
-```
-make TOOLCHAIN_PREFIX=x86_64-elf-
+```sh
+sudo apt install build-essential git curl clang lld nasm xorriso qemu-system-x86 gdb
 ```
 
-The kernel is linked through the compiler driver, using its default linker for
-GCC and LLD for Clang. A different linker can be picked by adding a `-fuse-ld=`
-option to `LDFLAGS`.
+Then:
 
-Link-time optimisation can be enabled by adding `-flto` to `CFLAGS`, for
-example:
+```sh
+make TOOLCHAIN=llvm            # build kernel/bin-x86_64/kernel and iz-os-x86_64.iso
+make run TOOLCHAIN=llvm        # boot the ISO in QEMU with UEFI firmware (OVMF)
+make run-bios TOOLCHAIN=llvm   # boot the ISO in QEMU with legacy BIOS (SeaBIOS)
+make clean                     # remove build output
+make distclean                 # also remove downloaded Limine, OVMF and kernel deps
 ```
-make CFLAGS='-g -O2 -pipe -flto'
-```
 
-### Architectural targets
+The first build downloads the Limine binaries, the OVMF firmware and the
+kernel's header and toolchain-helper dependencies (see `kernel/get-deps`),
+each pinned to a release or commit.
 
-The `ARCH` make variable determines the target architecture to build the kernel
-and image for.
+## Repository layout
 
-The default `ARCH` is `x86_64`. Other options include: `aarch64`,
-`loongarch64`, and `riscv64`.
+| Path | Purpose |
+|---|---|
+| `GNUmakefile` | Fetches Limine and OVMF, builds the ISO/HDD image, runs QEMU |
+| `limine.conf` | Boot menu configuration |
+| `kernel/GNUmakefile` | Compiles and links the kernel |
+| `kernel/linker-scripts/` | Kernel memory layout, per architecture |
+| `kernel/src/` | Kernel source |
 
-### Makefile targets
+## Origin and license
 
-Running `make all` will compile the kernel (from the `kernel/` directory) and
-then generate a bootable ISO image.
+IZ-OS started from the
+[Limine C Template](https://github.com/limine-bootloader/limine-c-template)
+at commit `19a7eb4`, by Mintsuki and contributors, which is under the 0BSD
+license (`LICENSES/0BSD-limine-c-template.txt`). The first commit in this
+repository is that template, unchanged; everything after it is IZ-OS's own
+work.
 
-Running `make all-hdd` will compile the kernel and then generate a raw image
-suitable to be flashed onto a USB stick or hard drive/SSD.
-
-Running `make run` will build the kernel and a bootable ISO (equivalent to make
-all) and then run it using `qemu` (if installed).
-
-Running `make run-hdd` will build the kernel and a raw HDD image (equivalent to
-make all-hdd) and then run it using `qemu` (if installed).
-
-For x86_64, the `run-bios` and `run-hdd-bios` targets are equivalent to their
-non `-bios` counterparts except that they boot `qemu` using the default SeaBIOS
-firmware instead of OVMF.
+IZ-OS is licensed under the Apache License 2.0; see `LICENSE` and `NOTICE`.
