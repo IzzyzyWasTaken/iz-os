@@ -24,6 +24,10 @@ Limine C template:
 
 Items are checked only once they work in QEMU.
 
+| Limine boot menu | Kernel running |
+|---|---|
+| ![Limine boot menu showing the IZ-OS entry](docs/images/boot-menu.png) | ![Framebuffer test pattern drawn by the kernel](docs/images/first-boot.png) |
+
 ## Building
 
 You need a Unix-like system (IZ-OS is developed on Ubuntu 24.04 under WSL2)
