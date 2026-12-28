@@ -1,6 +1,6 @@
 # IZ-OS
 
-IZ-OS is a hobby x86-64 operating system written from the ground up in C and
+IZ-OS is a x86-64 operating system written from the ground up in C and
 x86-64 assembly, with Rust planned for selected kernel components. It boots
 through the [Limine](https://github.com/limine-bootloader/limine) bootloader
 and is developed and tested in QEMU.
