@@ -7,7 +7,7 @@ and is developed and tested in QEMU.
 
 ## Status
 
-IZ-OS is at its very first milestone. The kernel is still the code from the
+IZ-OS is at its very first milestone!! The kernel is still the code from the
 Limine C template:
 
 - [x] Boots on BIOS and UEFI from a hybrid ISO, under QEMU
@@ -22,7 +22,7 @@ Limine C template:
 - [ ] Filesystem, shell, user applications
 - [ ] Graphical desktop and window manager
 
-Items are checked only once they work in QEMU.
+(Items are checked only once they work in QEMU)
 
 | Limine boot menu | Kernel running |
 |---|---|
@@ -30,7 +30,7 @@ Items are checked only once they work in QEMU.
 
 ## Building
 
-You need a Unix-like system (IZ-OS is developed on Ubuntu 24.04 under WSL2)
+IZ-OS is developed on Ubuntu 24.04 under WSL2
 with GNU make, git, curl, a host C compiler, Clang and LLD, NASM, xorriso and
 QEMU:
 
@@ -68,7 +68,6 @@ IZ-OS started from the
 [Limine C Template](https://github.com/limine-bootloader/limine-c-template)
 at commit `19a7eb4`, by Mintsuki and contributors, which is under the 0BSD
 license (`LICENSES/0BSD-limine-c-template.txt`). The first commit in this
-repository is that template, unchanged; everything after it is IZ-OS's own
-work.
+repository is that template, unchanged; everything after it is my own work.
 
 IZ-OS is licensed under the Apache License 2.0; see `LICENSE` and `NOTICE`.
