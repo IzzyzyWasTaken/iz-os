@@ -14,7 +14,7 @@ Limine C template:
 - [x] Kernel linked in the higher half at `0xffffffff80000000`, entered in
       64-bit long mode
 - [x] Gets a framebuffer from Limine and draws a test pattern
-- [ ] Serial (COM1) logging
+- [x] Serial (COM1) logging
 - [ ] GDT, IDT, CPU exception handlers
 - [ ] Physical and virtual memory management, kernel heap
 - [ ] Timer and keyboard interrupts
