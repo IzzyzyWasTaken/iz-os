@@ -4,12 +4,21 @@
 #include <stdnoreturn.h>
 #include <limine.h>
 #include <arch/x86_64/serial.h>
+#include <lib/kprintf.h>
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
+
 __attribute__((used, section(".limine_requests")))
 static volatile struct limine_framebuffer_request framebuffer_request = {
     .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
+    .revision = 0
+};
+
+// Ask Limine for the physical memory map: which RAM is free and which is taken.
+__attribute__((used, section(".limine_requests")))
+static volatile struct limine_memmap_request memmap_request = {
+    .id = LIMINE_MEMMAP_REQUEST_ID,
     .revision = 0
 };
 
@@ -56,6 +65,22 @@ static void fb_pattern(struct limine_framebuffer *fb) {
     }
 }
 
+// Turn a memory map entry type number into readable text for the boot log.
+static const char *memmap_type_name(uint64_t type) {
+    switch (type) {
+    case LIMINE_MEMMAP_USABLE:                 return "usable";
+    case LIMINE_MEMMAP_RESERVED:               return "reserved";
+    case LIMINE_MEMMAP_ACPI_RECLAIMABLE:       return "ACPI reclaimable";
+    case LIMINE_MEMMAP_ACPI_NVS:               return "ACPI NVS";
+    case LIMINE_MEMMAP_BAD_MEMORY:             return "bad memory";
+    case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE: return "bootloader reclaimable";
+    case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES: return "kernel and modules";
+    case LIMINE_MEMMAP_FRAMEBUFFER:            return "framebuffer";
+    case LIMINE_MEMMAP_RESERVED_MAPPED:        return "reserved (mapped)";
+    default:                                   return "unknown";
+    }
+}
+
 // The following will be our kernel's entry point. If renaming kmain() to
 // something else, make sure to change linker script accordingly.
 void kmain(void) {
@@ -66,6 +91,7 @@ void kmain(void) {
         serial_write("IZ-OS: error: Limine base revision not supported, halting\n");
         hcf();
     }
+
     if (framebuffer_request.response == NULL
      || framebuffer_request.response->framebuffer_count < 1) {
         serial_write("IZ-OS: error: no framebuffer from Limine, halting\n");
@@ -77,7 +103,29 @@ void kmain(void) {
             serial_write("IZ-OS: error: unsupported framebuffer pixel format (expected 32-bit RGB)\n");
             hcf();
         }
+        kprintf("IZ-OS: framebuffer %lu: %lux%lu, %u bpp, pitch %lu, at %p\n",
+                i, framebuffer->width, framebuffer->height, framebuffer->bpp,
+                framebuffer->pitch, framebuffer->address);
         fb_pattern(framebuffer);
     }
+
+    struct limine_memmap_response *mm = memmap_request.response;
+    if (mm == NULL) {
+        serial_write("IZ-OS: error: no memory map from Limine, halting\n");
+        hcf();
+    }
+
+    kprintf("IZ-OS: memory map (%lu entries):\n", mm->entry_count);
+
+    uint64_t usable_bytes = 0;
+    for (uint64_t i = 0; i < mm->entry_count; i++) {
+        struct limine_memmap_entry *e = mm->entries[i];
+        kprintf("  0x%lx - 0x%lx  %s\n", e->base, e->base + e->length, memmap_type_name(e->type));
+        if (e->type == LIMINE_MEMMAP_USABLE) {
+            usable_bytes += e->length;
+        }
+    }
+    kprintf("IZ-OS: %lu MiB of usable memory\n", usable_bytes / (1024 * 1024));
+
     hcf();
 }
