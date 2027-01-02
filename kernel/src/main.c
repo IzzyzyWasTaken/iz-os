@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdnoreturn.h>
 #include <limine.h>
+#include <arch/x86_64/serial.h>
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -58,16 +59,22 @@ static void fb_pattern(struct limine_framebuffer *fb) {
 // The following will be our kernel's entry point. If renaming kmain() to
 // something else, make sure to change linker script accordingly.
 void kmain(void) {
+    serial_init();
+    serial_write("IZ-OS: hello from the kernel!\n");
+
     if (LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision) == false) {
+        serial_write("IZ-OS: error: Limine base revision not supported, halting\n");
         hcf();
     }
     if (framebuffer_request.response == NULL
      || framebuffer_request.response->framebuffer_count < 1) {
+        serial_write("IZ-OS: error: no framebuffer from Limine, halting\n");
         hcf();
     }
     for (size_t i = 0; i < framebuffer_request.response->framebuffer_count; i++) {
         struct limine_framebuffer *framebuffer = framebuffer_request.response->framebuffers[i];
         if (framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB || framebuffer->bpp != 32) {
+            serial_write("IZ-OS: error: unsupported framebuffer pixel format (expected 32-bit RGB)\n");
             hcf();
         }
         fb_pattern(framebuffer);
